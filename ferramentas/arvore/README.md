@@ -348,7 +348,7 @@ O código está em `js/8-celular.js` e `css/zz-zcelular.css`. Criou um ajuste no
 
 ## Salvar como imagem
 
-O botão **Salvar imagem**, na barra de baixo, guarda um PNG grande do que está na tela: o mesmo jeito de ver, o mesmo zoom, os mesmos ramos abertos. A legenda vai junto se estiver aberta. Os botões não vão. Para a árvore inteira, clique antes em **Tudo**.
+O botão **Salvar imagem**, na barra de baixo, guarda um PNG grande do que está na tela: o mesmo jeito de ver, o mesmo zoom, os mesmos ramos abertos. A legenda vai junto se estiver aberta; no celular, ela sai embaixo do desenho. Os botões não vão. Para a árvore inteira, clique antes em **Tudo**.
 
 A imagem é feita no próprio navegador, sem internet. Os nomes de quem está vivo saem nela se estiverem à mostra. Vai mandar para alguém? Clique antes em **Esconder vivos**: o nome do arquivo ganha `sem-vivos`.
 

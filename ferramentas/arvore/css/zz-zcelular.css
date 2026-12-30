@@ -25,7 +25,7 @@
 .fone #opcoes #sRecorte{margin:12px 0 8px;border:1px solid var(--azul);padding:0 10px}.fone #opcoes #bVivos span{display:inline;position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 .fone #opcoes #bVivos{width:100%;height:44px;margin:12px 0 0;justify-content:center;font-size:16px;border:1px solid var(--azul)}
 /* a legenda, dentro das opções */
-.fone #opcoes #legenda{position:static;max-width:none;width:auto;background:none;border:0;border-bottom:1px solid var(--pauta);padding:0;font-size:15px;line-height:1.35}
+.fone #opcoes #legenda{display:block;position:static;max-width:none;width:auto;background:none;border:0;border-bottom:1px solid var(--pauta);padding:0;font-size:15px;line-height:1.35}
 .fone #opcoes #legenda summary{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;line-height:1.3;padding:0 2px;font-size:16px}
 .fone #opcoes #legenda summary::before{content:"";width:7px;height:7px;border:solid var(--azul);border-width:0 1.6px 1.6px 0;rotate:-45deg;margin:0 4px 0 2px}.fone #opcoes #legenda[open] summary::before{rotate:45deg}
 .fone #opcoes #legenda summary::-webkit-details-marker{display:none}
@@ -44,8 +44,10 @@
 .fone .quadro{top:108px}
 /* zoom e mapinha */
 .fone .zoom button{min-width:44px;height:44px}
-body.fone[data-modo=datas] .zoom{display:none} /* nas Datas os dois dedos já dão zoom, e a caixa tapava os nomes */
 body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a ficha volta quando as opções fecham */
+/* "Salvar imagem" com a legenda aberta: ela mora em Opções, que está fechado. js/6d-imagem.js põe a legenda embaixo do desenho enquanto monta a foto, sem mostrar na tela */
+.fone #opcoes.na-foto{display:block;position:fixed;right:auto;bottom:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
+.fone #opcoes.na-foto #legenda{border:0}.fone #opcoes.na-foto>:not(#legenda),.fone #opcoes.na-foto #legenda summary{display:none}
 .fone .mCam{flex-direction:column;align-items:flex-end;gap:4px}
 /* abas de baixo: seis na mesma linha, sem quebrar */
 .fone .abas button{white-space:nowrap}
@@ -59,6 +61,8 @@ body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a fic
   /* no leque o zoom fica em pé, à esquerda, no canto que o desenho deixa vazio */
   body[data-modo=leque] .zoom{flex-direction:column-reverse;right:auto;left:10px;bottom:calc(100% + 46px)}
   body[data-modo=leque]:not(.leque-mexido) #zTudo{display:none}
+  /* nas Datas os dois dedos já dão zoom, e a caixa inteira tapava os nomes: fica só o botão de salvar a imagem */
+  body[data-modo=datas] .zoom :is(#zMenos,#zMais,#zTudo){display:none}
   .mPlay{width:44px;height:44px}.dt-anoG button{width:40px}
   .mVai button{min-height:44px;min-width:44px}
   .busca-topo{min-height:56px}#buscaFecha{min-height:44px;padding:0 10px}
@@ -74,7 +78,7 @@ body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a fic
   body.fone .controles,body.fone[data-modo] .controles{top:3px;left:auto;right:calc(var(--acoes,44px) + 14px)}
   .fone .controles .seg button{padding:0 12px}
   body.fone .quadro,body.fone[data-modo] .quadro{top:50px}
-  body.fone[data-modo=leque] .zoom #zTudo{display:grid}
+  body.fone[data-modo=leque] .zoom #zTudo,body.fone[data-modo=datas] .zoom :is(#zMenos,#zMais,#zTudo){display:grid}
   .fone #opcoes:not([hidden]){left:auto;width:360px;max-height:calc(100vh - var(--topo) - var(--faixa) - 14px);max-height:calc(100dvh - var(--topo) - var(--faixa) - 14px)}
   .fone .pagina{padding-top:54px}
   body.fone[data-modo] .zoom{position:static;flex-direction:row;background:none;border:0}.fone .zoom button{color:#fff;height:40px}
@@ -88,9 +92,9 @@ body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a fic
   .dt-ct{grid-column:2}.dt-mais{grid-column:3;grid-row:1}
   .dt-lei{padding:4px 12px}
 }
-@media (max-height:500px) and (min-width:760px){
-  .fone #painel{top:50px}
-}
+/* A ficha do lado, no tablet, começa embaixo dos dois andares de botões: sem isto ela tapa "Opções" */
+@media (min-width:760px){.fone #painel{top:108px}}
+@media (max-height:500px) and (min-width:760px){.fone #painel{top:50px}}
 
 /* Tablet em pé: os ajustes não podem se espremer nem sair da tela */
 @media (min-width:760px) and (max-width:1000px){

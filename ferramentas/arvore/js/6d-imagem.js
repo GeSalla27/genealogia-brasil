@@ -64,7 +64,7 @@ const imagem = (() => {
   function pedaco() {
     const q = caixaDe($('#quadro')), v = atual(), leg = $('#legenda'), cl = leg.open && leg.offsetWidth ? caixaDe($('#legendaCorpo')) : null;
     if (estado.modo === 'datas') return cl ? junta(q, cl) : q;
-    if (estado.modo === 'mapa') { const j = caixaDe($('.mJan', palcoDe(v))), t = $('.mTempo', palcoDe(v)); return { ...j, b: t.offsetHeight ? Math.min(j.b, caixaDe(t).t) : j.b }; }
+    if (estado.modo === 'mapa') { const j = caixaDe($('.mJan', palcoDe(v))), t = $('.mTempo', palcoDe(v)), m = { ...j, b: t.offsetHeight ? Math.min(j.b, caixaDe(t).t) : j.b }; return cl && leg.closest('.na-foto') ? junta(m, { ...cl, b: cl.b + BORDA }) : m; }
     const g = caixaDe(v.g), c = corta({ l: g.l - BORDA, t: g.t - BORDA, r: g.r + BORDA, b: g.b + BORDA }, q), p = vazia(c) ? q : c;
     return cl ? junta(p, { l: cl.l - BORDA, t: cl.t - BORDA, r: cl.r + BORDA, b: cl.b + BORDA }) : p;
   }
@@ -72,8 +72,14 @@ const imagem = (() => {
     const fim = performance.now() + 1500; await new Promise(f => setTimeout(f, 60));
     while (performance.now() < fim && (atual().vista?.raf || document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming().endTime < 3000))) await new Promise(f => setTimeout(f, 60));
   };
+  /* No celular a legenda fica dentro de "Opções". Aberta e com as opções fechadas, ela não tem lugar na tela: para a foto, vai para baixo do desenho */
   async function faz() {
     await parou();
+    const leg = $('#legenda'), cx = leg.open && !leg.offsetWidth ? leg.closest('#opcoes[hidden]') : null; if (!cx) return tira();
+    const p = pedaco(); cx.hidden = false; cx.classList.add('na-foto'); cx.style.cssText = `left:${Math.max(p.l, 0) + BORDA}px;top:${p.b}px;width:${Math.min(440, innerWidth - 2 * BORDA)}px`;
+    try { return await tira(); } finally { cx.style.cssText = ''; cx.classList.remove('na-foto'); cx.hidden = true; }
+  }
+  async function tira() {
     const c = pedaco(), w = c.r - c.l, h = c.b - c.t, tit = $('#bInicio').textContent, alto = 74, quadro = $('#quadro'), leg = $('#legenda');
     // grande o bastante para imprimir, sem passar do que o navegador aguenta (o celular aguenta menos)
     const longe = estado.modo === 'arvore' ? 2.4 / atual().vista.k : 0; // com as caixas vistas de longe, a foto cresce até dar para ler os nomes

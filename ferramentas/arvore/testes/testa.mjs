@@ -280,6 +280,23 @@ async function testa(b, arq, [tela, width, height]) {
     await foto('escolha-' + r);
   }
   if (inteiro.lados.length) { await opcoes(); await p.selectOption('#sRecorte', ''); await esp(900); ok(await p.evaluate(n => !RECORTE && PES.size === n, inteiro.n), 'não voltou para a família inteira'); }
+  if (cel) {
+    // "Salvar imagem" ao alcance do dedo nas quatro vistas; a legenda, que fica em "Opções", sai na imagem se estiver aberta
+    const img = await p.evaluate(async modos => {
+      fechaPainel(false); const r = [], leg = $('#legenda'), esp = ms => new Promise(f => setTimeout(f, ms)), alta = x => x.h / x.w;
+      for (const m of modos) {
+        modo(m); await esp(300); const z = $('#zImagem').getBoundingClientRect(); if (!document.elementFromPoint(z.x + z.width / 2, z.y + z.height / 2)?.closest('#zImagem')) r.push(`${m}: o botão não está ao alcance`);
+        if (m !== 'arvore' && m !== 'leque') continue;
+        leg.open = false; const sem = await imagem.faz(); leg.open = true; const com = await imagem.faz(); leg.open = false; if (alta(com) <= alta(sem) * 1.1 || !$('#opcoes').hidden) r.push(`${m}: a legenda ficou de fora`);
+      }
+      return r;
+    }, MODOS);
+    ok(!img.length, `salvar imagem no celular: ${img.join(', ')}`);
+    // no tablet em pé, a ficha do lado não pode tapar "Opções"
+    await p.setViewportSize({ width: 820, height: 1180 }); await esp(300);
+    ok(await p.evaluate(async () => { modo('arvore'); abrePessoa([...PES.keys()][1]); await new Promise(f => setTimeout(f, 500)); const z = $('#bOpcoes').getBoundingClientRect(); return !painel.hidden && !!document.elementFromPoint(z.x + z.width / 2, z.y + z.height / 2)?.closest('#bOpcoes'); }), 'tablet: a ficha tapa o botão Opções');
+    await foto('tablet-ficha');
+  }
   ok(!erros.length, `erros no console: ${erros.slice(0, 4).join(' | ')}`); await c.close();
 }
 
