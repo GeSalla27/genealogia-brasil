@@ -528,6 +528,56 @@ class Esconde:
         )
 
 
+# ---------- as curiosidades ----------
+
+SINAIS = ('provado', 'relato', 'pista')
+LINK_PAPEL = re.compile(r'\[\[([\w-]+)\|([^\]]+)\]\]')
+
+
+def do_caso(q, por_pos):
+    """Quem o caso cita: (como vai na página, ou None, e o que há de errado). Irmão de alguém da árvore vira o número dele na lista: o nome não se repete no arquivo."""
+    if isinstance(q, dict):
+        de, nome, anos = q.get('irmao_de'), q.get('nome'), q.get('anos')
+        irmaos = por_pos[de].get('irmaos') or [] if isinstance(de, int) and de in por_pos else []
+        n = [i for i, x in enumerate(irmaos) if x.get('nome') == nome and (not anos or x.get('anos') == anos)]
+        return ({'irmao_de': de, 'i': n[0]}, '') if len(n) == 1 else (None, f'há {len(n)} irmãos com o nome {nome}, ponha também os "anos" de um deles' if n else f'pessoa não existe: {nome}')
+    return (q, '') if isinstance(q, int) and q in por_pos else (None, f'pessoa não existe: {q}')
+
+
+def tira_curiosidades(bc, slugs, pessoas, avisos):
+    """Os casos da aba Curiosidades, para contar no almoço da família. Sem a fonte ou sem o sinal, o caso não entra."""
+    por_pos, casos = {p['pos']: p for p in pessoas}, []
+    for c in fichas(bc, 'curiosidades', 'curiosidades.json', avisos):
+        s, texto = str(c.get('slug') or ''), [str(x) for x in lista(c.get('texto')) if x]
+        if not s or not c.get('titulo') or not texto or any(x['slug'] == s for x in casos):
+            avisos.append(f'curiosidade pulada (sem slug, sem título, sem texto ou repetida): {s or c.get("titulo")}')
+            continue
+        if c.get('sinal') not in SINAIS or not c.get('fonte'):
+            avisos.append(f'curiosidade {s}: pulada, falta a fonte ou o sinal ({", ".join(SINAIS)})')
+            continue
+        quem = [do_caso(q, por_pos) for q in lista(c.get('quem'))]
+        avisos += [f'curiosidade {s}: {erro}' for _, erro in quem if erro]
+        imagem, fonte = str(c.get('imagem') or ''), str(c['fonte'])
+        citados = [k for x in [*texto, fonte] for k, _ in LINK_PAPEL.findall(x)] + ([imagem] if imagem else [])
+        avisos += [f'curiosidade {s}: documento citado não existe: {k}' for k in citados if k not in slugs]
+        casos.append({'slug': s, 'ano': str(c.get('ano') or ''), 'titulo': str(c['titulo']), 'sinal': c['sinal'], 'texto': texto, 'pergunta': str(c.get('pergunta') or ''),
+                      'fonte': fonte, 'imagem': imagem if imagem in slugs else None, 'quem': [q for q, _ in quem if q]})
+    return casos
+
+
+def curiosidades_sem_vivos(esc, casos, novos, avisos):
+    """Os mesmos casos, sem os nomes dos vivos e com os endereços novos dos papéis."""
+    liga = lambda s: esc.texto(LINK_PAPEL.sub(lambda m: f'[[{novos[m[1]]}|{m[2]}]]' if m[1] in novos else m[2], s))  # o link antes: o endereço do papel também pode ter um nome
+    saida = []
+    for i, c in enumerate(casos, 1):
+        n = {**c, 'slug': f'caso-{i}', 'imagem': novos.get(c['imagem']), 'titulo': esc.texto(c['titulo']), 'pergunta': esc.texto(c['pergunta']), 'texto': [liga(x) for x in c['texto']], 'fonte': liga(c['fonte'])}
+        t = dobra(' '.join([n['titulo'], *n['texto'], n['pergunta'], n['fonte']]))
+        t = esc.fixos.sub(' ', t) if esc.fixos else t
+        avisos += [f'curiosidade {c["slug"]}: cita "{a}" sem sobrenome. Há gente viva e falecida com esse primeiro nome: confira quem é' for a in sorted(esc.ambiguos) if re.search(Esconde.ANTES + re.escape(a) + Esconde.DEPOIS, t)]
+        saida.append(n)
+    return saida
+
+
 # ---------- a montagem ----------
 
 def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
@@ -538,6 +588,7 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
     bp = le(dados, 'pessoas.json', 'pessoas', avisos, obrigatorio=True)
     bd, bl = le(dados, 'documentos.json', 'documentos', avisos), le(dados, 'lugares.json', 'lugares', avisos)
     bh, bf = le(dados, 'historias.json', 'historias', avisos), le(dados, 'familia.json', None, avisos)
+    bc = le(dados, 'curiosidades.json', 'curiosidades', avisos)
 
     # familia.json: tudo nele é opcional
     fora = set()
@@ -828,6 +879,8 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
         avisos += [f'história {h["slug"]}: documento citado não existe: {k}' for k in citados if k not in slugs]
         avisos += [f'história {h["slug"]}: pessoa não existe: {q}' for q in [x[0] for x in h['quem']] + h['liga'] if q not in vistos]
 
+    curiosidades = tira_curiosidades(bc, slugs, pessoas, avisos)
+
     # citações que não levam a lugar nenhum
     for p in pessoas:
         citados = list((p.get('passo') or {}).get('docs') or [])
@@ -892,6 +945,7 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
         novos = {d['_era']: d['slug'] for d in docs}
         for x in descartados:
             x['docs'] = [novos[k] for k in lista(x.get('docs')) if k in novos]
+        curiosidades = curiosidades_sem_vivos(esc, curiosidades, novos, avisos)
         for n in sorted(esc.ambiguos):
             t = json.dumps([[{k: v for k, v in p.items() if k not in ('nome', 'outros_nomes')} for p in pessoas], docs, historias, descartados], ensure_ascii=False)
             t = esc.fixos.sub(' ', dobra(t)) if esc.fixos else dobra(t)
@@ -905,7 +959,7 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
     css = '\n'.join(f.read_text('utf-8') for f in [AQUI / 'estilo.css', *sorted((AQUI / 'css').glob('*.css'))])
     js = '\n'.join(f.read_text('utf-8') for f in sorted((AQUI / 'js').glob('*.js')))
     modelo = (AQUI / 'modelo.html').read_text('utf-8').replace('/*TITULO*/', html.escape(familia['titulo']))
-    pacote = {'familia': familia, 'pessoas': pessoas, 'documentos': docs, 'lugares': lugares, 'historias': historias, 'descartados': descartados}
+    pacote = {'familia': familia, 'pessoas': pessoas, 'documentos': docs, 'lugares': lugares, 'historias': historias, 'curiosidades': curiosidades, 'descartados': descartados}
 
     def junta(imagens):
         t = json.dumps({**pacote, 'fotos': imagens}, ensure_ascii=False, separators=(',', ':'))
@@ -940,7 +994,7 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
         sobrou = esc.restos(json.dumps(pacote, ensure_ascii=False), True) + esc.restos(junta({}), False)
         if sobrou:
             raise SystemExit(f'Não gravei: ainda há {len(set(sobrou))} nome de gente viva no arquivo. Confira nos dados: {", ".join(sorted(set(sobrou)))}')
-    conta = {'pessoas': len(pessoas), 'documentos': len(docs), 'fotos': len(arqs), 'lugares': len(lugares), 'historias': len(historias), 'vivos': len(vivos)}
+    conta = {'pessoas': len(pessoas), 'documentos': len(docs), 'fotos': len(arqs), 'lugares': len(lugares), 'historias': len(historias), 'curiosidades': len(curiosidades), 'vivos': len(vivos)}
     return pagina, avisos, conta
 
 
@@ -1077,7 +1131,7 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     pagina, avisos, n = monta(dados, fotos, o.sem_vivos, com_vivos=o.com_vivos)
     saida.write_text(pagina, 'utf-8')
-    print(f'{saida}  {len(pagina.encode()) / 1048576:.1f} MB. Pessoas: {n["pessoas"]}, documentos: {n["documentos"]}, fotos: {n["fotos"]}, lugares: {n["lugares"]}, histórias: {n["historias"]}.')
+    print(f'{saida}  {len(pagina.encode()) / 1048576:.1f} MB. Pessoas: {n["pessoas"]}, documentos: {n["documentos"]}, fotos: {n["fotos"]}, lugares: {n["lugares"]}, histórias: {n["historias"]}, curiosidades: {n["curiosidades"]}.')
     print(f' {n["vivos"]} {"pessoa viva" if n["vivos"] == 1 else "pessoas vivas"}: ' + ('os nomes não estão no arquivo.' if o.sem_vivos else 'com os dados, por causa de --com-vivos. NÃO ponha este arquivo em site aberto.' if o.com_vivos else 'só o nome, o sexo e os irmãos estão no arquivo. Para mostrar a outras pessoas, use --sem-vivos.'))
     for x in avisos:
         print(' aviso:', x)

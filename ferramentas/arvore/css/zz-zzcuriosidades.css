@@ -1,0 +1,43 @@
+/* Curiosidades (js/6g-curiosidades.js), casos para contar no almoço da família: letra maior que a das outras páginas, porque é para ler em voz alta */
+.casosF .guiaD li{display:block}
+.parteC{margin-bottom:54px}
+.parteC>header{margin-bottom:26px;max-width:680px}
+.parteC>header h3{font-size:30px;line-height:1.15}
+.parteC>header p{color:var(--cinza);margin-top:4px}
+.caso{padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--pauta);scroll-margin-top:calc(var(--topo) + 20px)}
+.caso:last-child{border-bottom:0;margin-bottom:0}
+.caso .mg{top:3px}
+.caso article{display:grid;grid-template-columns:minmax(0,660px) 190px;column-gap:44px}
+.caso article>*{grid-column:1}
+.caso h4{font:700 24px/1.25 var(--tit);color:var(--azul);text-wrap:balance}
+.caso h4:focus-visible{outline:none;box-shadow:none}
+.fotoC{grid-column:2!important;grid-row:1/span 5;align-self:start;height:150px;border:1px solid var(--moldura);overflow:hidden;background:var(--claro)}
+.fotoC:hover{border-color:var(--azul);outline:2px solid var(--azul)}
+.fotoC img{width:100%;height:100%;object-fit:cover;object-position:0 0;display:block}
+.textoC{font-size:19px;line-height:1.55;margin-top:8px}
+.textoC p+p{margin-top:10px}
+.perguntaC{font-size:18px;line-height:1.45;margin-top:14px;padding:9px 14px;background:var(--amar)}
+.fonteC{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;margin-top:14px;font-size:15px;line-height:1.45;color:var(--cinza)}
+.fonteC .amostra{width:30px;height:18px;margin-top:2px}
+.fonteC b{color:var(--texto)}
+.caso .quem{margin:12px 0 0}
+
+/* a barra de baixo com sete abas */
+#abas .lg{display:inline;padding:0}#abas .cu{display:none}
+@media (max-width:999px){.caso article{grid-template-columns:minmax(0,1fr) 150px;column-gap:26px}.fotoC{height:120px}}
+@media (max-width:759px){
+  #abas.sete .lg{display:none}#abas.sete .cu{display:inline}
+  #abas.sete button{padding:0 .7vw;font-size:clamp(11.5px,3.6vw,14.5px)}
+  .casosF .guiaD a{display:block;padding:3px 0}
+  .parteC>header h3{font-size:25px}
+  .caso{padding-bottom:24px;margin-bottom:24px}
+  .caso .mg{top:2px}
+  .caso article{display:block}
+  .caso h4{font-size:22px}
+  .fotoC{float:right;width:92px;height:92px;margin:10px 0 6px 14px}
+  .textoC{font-size:18px}
+  .perguntaC{clear:both;font-size:17px;padding:9px 12px}
+  .fonteC{clear:both}
+}
+#abas.justas button{padding:0 var(--pa);font-size:var(--fa)}
+@media print{.parteC>header{break-after:avoid}.caso{break-inside:avoid}.casosF .guiaD{display:none!important}}

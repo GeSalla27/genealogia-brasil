@@ -252,18 +252,21 @@ class Gedcom(unittest.TestCase):
             gedcom.importar(arq_novo, para_arvore=arv, raiz_id="@I1@", hoje=HOJE)
         self.assertEqual(json.loads((arv / "pessoas.json").read_text("utf-8"))["pessoas"][0]["nome"], "Clara Sabiá")
 
-        # Com --substituir, cria backup datado (inclusive familia.json e historias.json), limpa arquivos antigos
+        # Com --substituir, cria backup datado (inclusive familia.json, historias.json e curiosidades.json), limpa arquivos antigos
         # e nunca sobrescreve backup anterior no mesmo segundo.
         (arv / "familia.json").write_text(json.dumps({"titulo": "Família Antiga", "fora": [3]}), "utf-8")
         (arv / "historias.json").write_text(json.dumps({"historias": [{"slug": "h1", "titulo": "Velha"}]}), "utf-8")
+        (arv / "curiosidades.json").write_text(json.dumps({"curiosidades": [{"slug": "c1", "titulo": "Velha", "quem": [3]}]}), "utf-8")
         r = gedcom.importar(arq_novo, para_arvore=arv, raiz_id="@I1@", substituir=True, hoje=HOJE)
         self.assertTrue(r["backup"])
         self.assertTrue((Path(r["backup"]) / "pessoas.json").exists())
         self.assertTrue((Path(r["backup"]) / "documentos.json").exists())
         self.assertTrue((Path(r["backup"]) / "familia.json").exists())
         self.assertTrue((Path(r["backup"]) / "historias.json").exists())
+        self.assertTrue((Path(r["backup"]) / "curiosidades.json").exists())
         self.assertFalse((arv / "familia.json").exists())
         self.assertFalse((arv / "historias.json").exists())
+        self.assertFalse((arv / "curiosidades.json").exists())
         self.assertEqual(json.loads((arv / "pessoas.json").read_text("utf-8"))["pessoas"][0]["nome"], "Bento Jatobá")
         self.assertEqual(json.loads((arv / "documentos.json").read_text("utf-8"))["documentos"], [])
         r2 = gedcom.importar(arq_novo, para_arvore=arv, raiz_id="@I1@", substituir=True, hoje=HOJE)

@@ -29,11 +29,18 @@ const dados = () => ({
     { slug: 'casamento-bento-joana', papeis: [{ pos: 2, papel: 'noivo' }, { pos: 3, papel: 'noiva' }] },
     { slug: 'batismo-zeca', papeis: [{ pos: 4, papel: 'batizado' }] },
     { slug: 'batismo-serafina', papeis: [{ pos: 7, papel: 'batizada' }, { pos: 14, papel: 'pai' }] },
-    { slug: 'jornal-oficina', papeis: [] }],
+    { slug: 'jornal-oficina', papeis: [] },
+    { slug: 'receita', papeis: [] },
+    { slug: 'retrato-zeca', papeis: [] }],
   historias: [
     { slug: 'a-oficina', liga: [14], quem: [[14, 'o dono'], [4, 'o freguês']], blocos: [{ t: 'p', x: ['Saiu no [[jornal-oficina|jornal]].'] }] },
     { slug: 'a-roca', liga: [4], quem: [[4, 'o lavrador']], blocos: [] },
     { slug: 'o-casamento', liga: [2, 3], quem: [], blocos: [] }],
+  curiosidades: [
+    { slug: 'o-doce', texto: ['Está no [[receita|caderno]].'], quem: [14, 4] },
+    { slug: 'o-chapeu', imagem: 'retrato-zeca', texto: [], quem: [4] },
+    { slug: 'a-rede', texto: [], quem: [{ irmao_de: 7, i: 0 }, { irmao_de: 1, i: 0 }] },
+    { slug: 'sem-ninguem', texto: [], quem: [] }],
   descartados: [{ nome: 'Outro Tomé Curió', docs: ['batismo-serafina'] }, { nome: 'Outro Zeca', docs: ['batismo-zeca'] }, { nome: 'Sem papel', docs: [] }],
   lugares: [], fotos: {}
 });
@@ -48,7 +55,7 @@ test('lado da mãe: ela vira a posição 1 e os de cima sobem junto', () => {
 
 test('do outro lado só sobra o nome de com quem ela teve os filhos', () => {
   const t = JSON.stringify(recorta(dados(), 3));
-  for (const n of ['Zeca', 'Lia Peroba', 'Dora Peroba', 'a-roca', 'batismo-zeca']) assert.ok(!t.includes(n), n);
+  for (const n of ['Zeca', 'Lia Peroba', 'Dora Peroba', 'a-roca', 'o-chapeu', 'retrato-zeca', 'batismo-zeca']) assert.ok(!t.includes(n), n);
 });
 
 test('os filhos: os dela, com quem teve cada um', () => {
@@ -59,9 +66,9 @@ test('os filhos: os dela, com quem teve cada um', () => {
   assert.equal(p.pares, undefined);
 });
 
-test('papéis: só os do lado, com as posições novas, mais os que as histórias citam', () => {
+test('papéis: só os do lado, com as posições novas, mais os que as histórias e os casos citam', () => {
   const r = recorta(dados(), 3);
-  assert.deepEqual(r.documentos.map(d => d.slug), ['casamento-bento-joana', 'batismo-serafina', 'jornal-oficina']);
+  assert.deepEqual(r.documentos.map(d => d.slug), ['casamento-bento-joana', 'batismo-serafina', 'jornal-oficina', 'receita']);
   assert.deepEqual(r.documentos[0].papeis, [{ pos: 1, papel: 'noiva' }]);
   assert.deepEqual(r.documentos[1].papeis, [{ pos: 3, papel: 'batizada' }, { pos: 6, papel: 'pai' }]);
   assert.deepEqual(r.descartados.map(x => x.nome), ['Outro Tomé Curió']);
@@ -74,6 +81,15 @@ test('histórias: ficam as que têm alguém do lado', () => {
   assert.deepEqual(r.historias[0].quem, [[6, 'o dono']]);
   assert.deepEqual(r.historias[1].liga, [1]);
   assert.deepEqual(recorta(dados(), 2).historias.map(h => h.slug), ['a-oficina', 'a-roca', 'o-casamento']);
+});
+
+test('curiosidades: ficam os casos que têm alguém do lado, com as posições novas', () => {
+  const casos = r => r.curiosidades.map(c => [c.slug, c.quem]);
+  assert.deepEqual(casos(recorta(dados(), 3)), [['o-doce', [6]], ['a-rede', [{ irmao_de: 3, i: 0 }]]]);
+  assert.deepEqual(casos(recorta(dados(), 2)), [['o-doce', [2]], ['o-chapeu', [2]]]);
+  assert.ok(recorta(dados(), 2).documentos.some(d => d.slug === 'retrato-zeca')); // a imagem do caso vai junto
+  assert.deepEqual(casos(doIrmao(dados(), 2)), [['o-doce', [14]], ['a-rede', [{ irmao_de: 7, i: 0 }]]]);
+  const d = dados(); delete d.curiosidades; assert.deepEqual(recorta(d, 3).curiosidades, []); // página de antes desta aba
 });
 
 test('título, ramos, nomes curtos e posições de fora', () => {
@@ -107,9 +123,9 @@ test('família de um meio-irmão: ele embaixo, o lado em comum como estava e o o
 test('família de um meio-irmão: os irmãos dele, e nada do lado que não é dele', () => {
   const r = doIrmao(dados(), 2);
   assert.deepEqual(r.pessoas[0].irmaos.map(x => [x.nome, x.lado, x.par]), [['Rita Imbuia Jatobá', 'mae', 'Bento Jatobá'], ['Caio Imbuia Jatobá', 'mae', 'Bento Jatobá']]);
-  assert.deepEqual(r.documentos.map(d => [d.slug, d.papeis.map(x => x.pos)]), [['casamento-bento-joana', [3]], ['batismo-serafina', [7, 14]], ['jornal-oficina', []]]);
+  assert.deepEqual(r.documentos.map(d => [d.slug, d.papeis.map(x => x.pos)]), [['casamento-bento-joana', [3]], ['batismo-serafina', [7, 14]], ['jornal-oficina', []], ['receita', []]]);
   assert.deepEqual(r.historias.map(h => h.slug), ['a-oficina', 'o-casamento']);
-  const t = JSON.stringify(r); for (const n of ['Zeca', 'Lia Peroba', 'Dora Peroba', 'a-roca', 'batismo-zeca', 'Não entra']) assert.ok(!t.includes(n), n);
+  const t = JSON.stringify(r); for (const n of ['Zeca', 'Lia Peroba', 'Dora Peroba', 'a-roca', 'o-chapeu', 'retrato-zeca', 'batismo-zeca', 'Não entra']) assert.ok(!t.includes(n), n);
 });
 
 test('família de um meio-irmão: o pai dele não aparece duas vezes, e o outro casamento da mãe vira par', () => {

@@ -1,0 +1,97 @@
+{
+ "curiosidades": [
+  {
+   "slug": "rasgado-no-nome-da-mae",
+   "ano": "1868",
+   "titulo": "Rasgado bem no nome da mãe",
+   "sinal": "provado",
+   "texto": [
+    "O batismo de Manuel Jequitibá, de 1868, tem um pedaço faltando. O nome do pai ficou inteiro: Ignacio. O da mãe estava bem no rasgo.",
+    "A família diz que ela se chamava Rita Angico. O papel não ajuda nem desmente."
+   ],
+   "pergunta": "Quem foi a primeira pessoa a falar o nome de Rita?",
+   "fonte": "[[batismo-1868-manuel|Batismo de 20 de setembro de 1868]], lido na imagem. Exemplo inventado.",
+   "imagem": "batismo-1868-manuel",
+   "quem": [
+    16,
+    32,
+    33
+   ]
+  },
+  {
+   "slug": "luca-ou-lucas",
+   "ano": "1927",
+   "titulo": "Luca ou Lucas?",
+   "sinal": "provado",
+   "texto": [
+    "Lucas Aroeira chegou ao Brasil com dez anos, em 1908. Quando casou, dezenove anos depois, ainda assinou Luca, como na Itália. O escrivão escreveu Lucas."
+   ],
+   "pergunta": "Em casa, alguém ainda chamava ele de Luca?",
+   "fonte": "[[chegada-1908-familia-aroeira|Lista de chegada de 1908]] e [[casamento-1927-lucas-e-ofelia|registro do casamento]], lidos na imagem. Exemplo inventado.",
+   "quem": [
+    14,
+    15
+   ]
+  },
+  {
+   "slug": "anuncio-da-oficina",
+   "ano": "1934",
+   "titulo": "Serviço rápido e limpo",
+   "sinal": "provado",
+   "texto": [
+    "Em junho de 1934, Joaquim Jequitibá pôs um anúncio no jornal para a oficina gráfica dele, em São Paulo. Oferecia cartões, convites e livros de contas, e prometia \"serviço rápido e limpo\"."
+   ],
+   "pergunta": "Alguém guardou um cartão ou um convite feito na oficina?",
+   "fonte": "[[jornal-1934-oficina|Anúncio de 3 de junho de 1934]], lido no jornal. Exemplo inventado.",
+   "imagem": "jornal-1934-oficina",
+   "quem": [
+    8
+   ]
+  },
+  {
+   "slug": "letras-de-chumbo",
+   "titulo": "Aprendeu a ler com letras de chumbo",
+   "sinal": "relato",
+   "texto": [
+    "Otávio contava que aprendeu a ler na oficina do pai, juntando letras de chumbo. Depois foi tipógrafo por quarenta anos."
+   ],
+   "pergunta": "Que palavra ele teria montado primeiro?",
+   "fonte": "Contado por Otávio e lembrado por Renato, filho dele. Nenhum papel fala disso. Exemplo inventado.",
+   "quem": [
+    4,
+    8
+   ]
+  },
+  {
+   "slug": "arvore-feita-a-mao",
+   "titulo": "O nome que só Ondina anotou",
+   "sinal": "relato",
+   "texto": [
+    "Ondina Sabiá, irmã de Nestor, escreveu a árvore da família à mão. É só nessa folha que aparece Justino Sabiá, o avô dos dois."
+   ],
+   "pergunta": "De quem Ondina ouviu esse nome?",
+   "fonte": "Folha escrita por Ondina. Falta achar um registro. Exemplo inventado.",
+   "quem": [
+    {
+     "irmao_de": 6,
+     "nome": "Ondina Sabiá"
+    },
+    24
+   ]
+  },
+  {
+   "slug": "outro-gaspar",
+   "titulo": "Será o mesmo Gaspar?",
+   "sinal": "pista",
+   "texto": [
+    "Gaspar Jatobá veio de Portugal ainda moço. Em Guimarães havia um Domingos Jatobá, na idade certa, com um filho chamado Gaspar.",
+    "Só que o nome era comum, e a freguesia não combina."
+   ],
+   "fonte": "Nenhum papel liga os dois. Falta o batismo de Gaspar. Exemplo inventado.",
+   "quem": [
+    18,
+    36
+   ]
+  }
+ ]
+}

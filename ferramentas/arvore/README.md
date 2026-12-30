@@ -9,7 +9,7 @@ A página tem quatro jeitos de ver a família:
 - **Datas**: uma linha para cada vida. Dá para escolher um ano e ver quem estava vivo.
 - **Mapa**: onde cada pessoa nasceu, viveu e morreu.
 
-Tem também abas de histórias, dúvidas, documentos, ano a ano e resumo.
+Tem também abas de histórias, curiosidades, dúvidas, documentos, ano a ano e resumo.
 
 ## Monte o exemplo
 
@@ -258,6 +258,45 @@ Tipos de bloco:
 | `candidatos` | pessoas que podem ser a mesma | `l` com `n` (nome), `f` (frase), `x` (texto), `v` (conclusão) |
 | `conta` | uma lista de valores | `tit`, `l` com pares `["texto", "valor"]`, `f` (frases) |
 
+### curiosidades.json
+
+Opcional. Sem ele, a aba Curiosidades não aparece. Aqui ficam os casos interessantes que aparecem no meio da pesquisa e que dá gosto contar no almoço da família: um papel rasgado bem no nome da mãe, um anúncio de jornal, uma lembrança do avô. Um ou dois parágrafos, para ler em voz alta. História comprida vai em `historias.json`.
+
+```json
+{
+  "curiosidades": [
+    {
+      "slug": "anuncio-da-oficina",
+      "ano": "1934",
+      "titulo": "Serviço rápido e limpo",
+      "sinal": "provado",
+      "texto": ["Em junho de 1934, Joaquim Jequitibá pôs um anúncio no jornal para a oficina dele."],
+      "pergunta": "Alguém guardou um convite feito na oficina?",
+      "fonte": "[[jornal-1934-oficina|Anúncio de 3 de junho de 1934]], lido no jornal.",
+      "imagem": "jornal-1934-oficina",
+      "quem": [8, { "irmao_de": 4, "nome": "Zulmira Jequitibá" }]
+    }
+  ]
+}
+```
+
+| Campo | O que é | Obrigatório |
+| --- | --- | --- |
+| `slug` | nome curto, sem acento nem espaço, que não se repete | sim |
+| `titulo` | o título do caso | sim |
+| `sinal` | `provado` (está num registro ou jornal da época), `relato` (a família conta) ou `pista` | sim |
+| `texto` | lista de parágrafos. Um ou dois bastam | sim |
+| `fonte` | de onde veio. Num relato, quem contou | sim |
+| `ano` | aparece na margem | não |
+| `pergunta` | uma pergunta para fazer na mesa. A resposta pode virar pista | não |
+| `imagem` | o `slug` de um documento que tenha foto na página | não |
+| `quem` | posições na árvore, ou `{"irmao_de": posição, "nome": "..."}` para o irmão de alguém dela. Dois irmãos com o mesmo nome? Ponha também os `anos`, iguais aos da ficha | não |
+
+- Caso sem `fonte` ou sem `sinal` não entra, e o programa avisa. Ele também avisa quando um papel ou uma pessoa citada não existe.
+- `[[slug-do-papel|palavras]]` vira um link para o papel, no `texto` e na `fonte`.
+- A página junta os casos por sinal. O filtro por ramo usa `quem`: caso sem ninguém só aparece em "Todos os ramos".
+- Os nomes de quem está vivo somem com "Esconder vivos" e não vão no arquivo com `--sem-vivos`, como nas histórias. O resto do texto fica: não conte ali nada que a pessoa não queira ver escrito.
+
 ### familia.json
 
 Opcional. Sem ele, valem os padrões.
@@ -289,7 +328,7 @@ No lado da mãe, por exemplo:
 - ela passa a ser a pessoa de baixo, e os graus (pais, avós, bisavós) são contados a partir dela;
 - os filhos dela ficam na linha seguinte. Se teve filhos com mais de uma pessoa, cada casamento ganha a sua linha, com "com Fulano" em cima. Meio-irmão que é só do lado do pai fica de fora;
 - ninguém do lado do pai aparece: nem na árvore, nem nas datas, nem no mapa, nem nos documentos;
-- ficam as histórias que têm alguém deste lado em `quem` ou em `liga`, com os papéis que elas citam. Uma história que junta os dois lados aparece nos dois, com o texto inteiro.
+- ficam as histórias que têm alguém deste lado em `quem` ou em `liga`, com os papéis que elas citam. Uma história que junta os dois lados aparece nos dois, com o texto inteiro. Com as curiosidades é igual: vale quem está em `quem`.
 
 **A família de um meio-irmão.** Quem está na posição 1 tem um irmão só por parte de mãe (ou só de pai)? Ponha na ficha dele, em `irmaos`, o outro lado dele: o pai e os avós que não são da posição 1. Cada um leva a posição que teria na árvore do irmão (2 é o pai dele, 3 a mãe, 4 e 5 os pais do pai, e assim por diante). A caixa ganha a opção **Família de (nome do irmão)**: ele embaixo, o lado em comum como já estava, e o outro lado dele ao lado.
 
@@ -354,6 +393,7 @@ A página traz folhas de estilo de impressão (`@media print`) e botões "Imprim
 
 ```sh
 python3 ferramentas/arvore/teste_monta.py
+python3 ferramentas/arvore/teste_curiosidades.py
 ```
 
 O teste da página abre um navegador de verdade e precisa do Node e do Playwright:

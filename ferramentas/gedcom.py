@@ -664,7 +664,7 @@ def importar(caminho_ged, para_nomes=None, para_arvore=None, raiz_id=None, subst
         pessoas_arq = pasta / "pessoas.json"
         docs_arq = pasta / "documentos.json"
         pasta.mkdir(parents=True, exist_ok=True)
-        arqs_arvore = [pasta / n for n in ("pessoas.json", "documentos.json", "familia.json", "historias.json", "lugares.json")]
+        arqs_arvore = [pasta / n for n in ("pessoas.json", "documentos.json", "familia.json", "historias.json", "curiosidades.json", "lugares.json")]
         existentes = [a for a in arqs_arvore if a.exists()]
         if existentes:
             carimbo = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -791,11 +791,11 @@ def importar(caminho_ged, para_nomes=None, para_arvore=None, raiz_id=None, subst
 
         fichas.sort(key=lambda x: x["pos"])
         pessoas_arq.write_text(json.dumps({"pessoas": fichas, "descartados": []}, ensure_ascii=False, indent=2) + "\n", "utf-8")
-        # Trata os arquivos da árvore juntos: limpa documentos antigos e remove familia.json/historias.json
-        # antigos (já salvos no backup) para não aplicar título, 'fora' ou histórias às posições da nova árvore.
+        # Trata os arquivos da árvore juntos: limpa documentos antigos e remove familia.json, historias.json
+        # e curiosidades.json antigos (já salvos no backup) para não aplicar título, 'fora', histórias ou casos às posições da nova árvore.
         if docs_usados or docs_arq.exists():
             docs_arq.write_text(json.dumps({"documentos": list(docs_usados.values())}, ensure_ascii=False, indent=2) + "\n", "utf-8")
-        for antigo in (pasta / "familia.json", pasta / "historias.json"):
+        for antigo in (pasta / "familia.json", pasta / "historias.json", pasta / "curiosidades.json"):
             if antigo.exists():
                 antigo.unlink()
         resumo["arvore_pessoas"] = len(fichas)

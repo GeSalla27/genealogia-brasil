@@ -163,6 +163,18 @@ async function testa(b, arq, [tela, width, height]) {
     ok(!f.length, `copiar a história para o WhatsApp falhou: ${f}`);
   }
 
+  // curiosidades: todo caso traz o sinal e a fonte, o filtro por ramo bate com os dados e a lista leva ao caso
+  if (n.abas.includes('curiosidades')) {
+    const f = await p.evaluate(() => {
+      aba('curiosidades'); const r = [], tela = () => $$('#aba-curiosidades .caso').map(e => e.id.slice(5)).sort().join(), certo = v => CASOS.filter(v).map(c => c.slug).sort().join();
+      if (tela() !== certo(() => true)) r.push('todos');
+      for (const c of CASOS) { const e = $('#caso-' + c.slug), t = e.textContent; if (!t.includes(SINAL[c.sinal].rot + '.') || !$('.fonteC span', e).textContent.trim() || /\[\[|undefined/.test(t) || $$('.quem > *', e).length !== c.quem.length || !!c.pergunta !== !!$('.perguntaC', e)) r.push(c.slug); }
+      for (const b of $$('#aba-curiosidades [data-cramo]').map(b => +b.dataset.cramo)) { $(`#aba-curiosidades [data-cramo="${b}"]`).click(); if (tela() !== certo(c => !b || ramosDoCaso(c).includes(b))) r.push('ramo ' + b); }
+      $('#aba-curiosidades [data-cramo="0"]')?.click(); const l = $$('#aba-curiosidades [data-caso]').at(-1); l.click(); if (document.activeElement !== $('h4', $('#caso-' + l.dataset.caso))) r.push('a lista'); return r;
+    });
+    ok(!f.length, `curiosidades: ${f}`);
+  }
+
   // os filtros dos documentos batem com os dados
   if (n.docs) {
     const f = await p.evaluate(() => { aba('documentos'); const r = [], conta = () => new Set($$('#aba-documentos [data-doc]').map(x => x.dataset.doc)).size; if (conta() !== D.documentos.length) r.push('todos');
@@ -259,9 +271,10 @@ async function testa(b, arq, [tela, width, height]) {
   ok(band === 'Itália,Alemanha,Polônia,,,,1,true', `bandeira do país de nascimento: ${band}`);
 
   // a janela muda de tamanho sem quebrar
-  for (const [w, h] of [[1100, 700], [768, 1024], [360, 640], [844, 390], [width, height]]) {
+  for (const [w, h] of [[1100, 700], [941, 700], [768, 1024], [360, 640], [844, 390], [width, height]]) {
     await p.setViewportSize({ width: w, height: h }); await esp(120);
     for (const m of MODOS) { await p.evaluate(m => modo(m), m); await cabe(`${m} em ${w}x${h}`); }
+    ok(await p.evaluate(() => { const n = $('#abas'), r = n.lastElementChild.getBoundingClientRect(); return r.right <= Math.min(innerWidth, n.getBoundingClientRect().right) + 1; }), `as abas não cabem em ${w}x${h}`);
   }
   // um lado só, ou a família de um meio-irmão: a caixa do alto troca a árvore, o título muda e nada passa da tela. Depois volta para a família inteira
   const inteiro = await p.evaluate(() => ({ lados: RECORTES, tit: $('#bInicio').textContent, n: PES.size }));

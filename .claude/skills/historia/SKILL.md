@@ -32,4 +32,4 @@ Leia cada frase contra o papel. Erros comuns: trocar quem fez a ação, dizer "f
 
 - **Ficha do FamilySearch**, em "Breve história de vida": dois ou três parágrafos e as fontes. Via `/lancar`. Lembre que qualquer um lê.
 - **Caderno para a família**: abra a história ou a ficha na página da árvore (`/arvore-html`) e use o botão "Imprimir" (a página já formata o recorte, a transcrição na pauta e a explicação para salvar em PDF pelo navegador).
-- **Página da árvore**: em `historias.json`, e aparece na aba Histórias (`/arvore-html`).
+- **Página da árvore**: em `historias.json`, e aparece na aba Histórias (`/arvore-html`). Achou um caso interessante, bom de contar no almoço da família? Escreva em um ou dois parágrafos, em `curiosidades.json` (aba Curiosidades), com a fonte e o sinal (`provado`, `relato` ou `pista`).
