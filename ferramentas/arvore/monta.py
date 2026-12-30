@@ -534,17 +534,17 @@ SINAIS = ('provado', 'relato', 'pista')
 LINK_PAPEL = re.compile(r'\[\[([\w-]+)\|([^\]]+)\]\]')
 
 
-def do_caso(q, por_pos):
+def do_caso(q, por_pos, irmaos_de):
     """Quem o caso cita: (como vai na página, ou None, e o que há de errado). Irmão de alguém da árvore vira o número dele na lista: o nome não se repete no arquivo."""
     if isinstance(q, dict):
         de, nome, anos = q.get('irmao_de'), q.get('nome'), q.get('anos')
-        irmaos = por_pos[de].get('irmaos') or [] if isinstance(de, int) and de in por_pos else []
-        n = [i for i, x in enumerate(irmaos) if x.get('nome') == nome and (not anos or x.get('anos') == anos)]
+        irmaos = irmaos_de[de] if isinstance(de, int) and de in por_pos and por_pos[de].get('irmaos') else []
+        n = [i for i, x in enumerate(irmaos) if x.get('nome') == nome and (not anos or str(x.get('anos')) == str(anos))]
         return ({'irmao_de': de, 'i': n[0]}, '') if len(n) == 1 else (None, f'há {len(n)} irmãos com o nome {nome}, ponha também os "anos" de um deles' if n else f'pessoa não existe: {nome}')
     return (q, '') if isinstance(q, int) and q in por_pos else (None, f'pessoa não existe: {q}')
 
 
-def tira_curiosidades(bc, slugs, pessoas, avisos):
+def tira_curiosidades(bc, slugs, pessoas, irmaos_de, avisos):
     """Os casos da aba Curiosidades, para contar no almoço da família. Sem a fonte ou sem o sinal, o caso não entra."""
     por_pos, casos = {p['pos']: p for p in pessoas}, []
     for c in fichas(bc, 'curiosidades', 'curiosidades.json', avisos):
@@ -555,7 +555,7 @@ def tira_curiosidades(bc, slugs, pessoas, avisos):
         if c.get('sinal') not in SINAIS or not c.get('fonte'):
             avisos.append(f'curiosidade {s}: pulada, falta a fonte ou o sinal ({", ".join(SINAIS)})')
             continue
-        quem = [do_caso(q, por_pos) for q in lista(c.get('quem'))]
+        quem = [do_caso(q, por_pos, irmaos_de) for q in lista(c.get('quem'))]
         avisos += [f'curiosidade {s}: {erro}' for _, erro in quem if erro]
         imagem, fonte = str(c.get('imagem') or ''), str(c['fonte'])
         citados = [k for x in [*texto, fonte] for k, _ in LINK_PAPEL.findall(x)] + ([imagem] if imagem else [])
@@ -704,6 +704,7 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
             else:
                 p['mesmo_que'] = nova_canon[raiz_g]
 
+    irmaos_de = {p['pos']: [x for x in lista(p.get('irmaos')) if isinstance(x, dict) and x.get('nome')] for p in validas}  # com os anos de quem está vivo, que saem logo abaixo: serve só para achar quem uma curiosidade cita
     pessoas, vistos, vivos, nomes_vivos, nomes_mortos = [], set(), set(), {}, set()
 
     def anota(x):
@@ -879,7 +880,7 @@ def monta(dados, fotos, sem_vivos=False, hoje=None, com_vivos=False):
         avisos += [f'história {h["slug"]}: documento citado não existe: {k}' for k in citados if k not in slugs]
         avisos += [f'história {h["slug"]}: pessoa não existe: {q}' for q in [x[0] for x in h['quem']] + h['liga'] if q not in vistos]
 
-    curiosidades = tira_curiosidades(bc, slugs, pessoas, avisos)
+    curiosidades = tira_curiosidades(bc, slugs, pessoas, irmaos_de, avisos)
 
     # citações que não levam a lugar nenhum
     for p in pessoas:

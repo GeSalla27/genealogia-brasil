@@ -89,6 +89,11 @@ class Curiosidades(unittest.TestCase):
         d, _, _ = self.faz([{**CASO, 'quem': [{'irmao_de': 2, 'nome': 'Rute Sabiá', 'nota': 'Mora perto da praça.'}]}])
         self.assertEqual(d['curiosidades'][0]['quem'], [{'irmao_de': 2, 'i': 1}])
 
+    def test_irmao_vivo_e_achado_pelos_anos_e_os_anos_nao_vao_no_arquivo(self):
+        for sem_vivos in (False, True):
+            d, avisos, _ = self.faz([{**CASO, 'quem': [{'irmao_de': 2, 'nome': 'Rute Sabiá', 'anos': 'nasceu em 1961'}]}], sem_vivos, irmaos=[{'nome': 'Rute Sabiá', 'anos': 'nasceu em 1961', 'vivo': True}])
+            self.assertEqual((d['curiosidades'][0]['quem'], [a for a in avisos if 'curiosidade' in a and 'irmãos' in a], '1961' in json.dumps(d)), ([{'irmao_de': 2, 'i': 2}], [], False))
+
     def test_dois_irmaos_com_o_mesmo_nome(self):
         outro = [{'nome': 'Ivo Sabiá', 'anos': '1888, morreu bebê', 'nivel': 'provado'}]
         d, avisos, _ = self.faz([CASO, {**CASO, 'slug': 'b', 'quem': [{'irmao_de': 2, 'nome': 'Ivo Sabiá', 'anos': '1888, morreu bebê'}]}], irmaos=outro)
