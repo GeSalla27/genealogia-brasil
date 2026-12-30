@@ -11,14 +11,20 @@
   seg.after(bOpc, cx);
   const abre = v => { cx.hidden = !v; bOpc.setAttribute('aria-expanded', v); document.body.classList.toggle('opcoes-abertas', v); if (v) cx.scrollTop = 0; };
   let era = null;
+  /* "Opções" só existe na árvore. Nas outras abas, "Esconder vivos" volta para o alto: é preciso dele antes de copiar ou imprimir uma história */
+  const ondeVivos = () => {
+    const dentro = !!era && estado.aba === 'arvore';
+    if (dentro !== cx.contains(viv)) { if (dentro) cx.append(viv); else if (casaViv) casaViv.before(viv); else $('.topo-acoes').append(viv); }
+    ajustaTitulo(); ctl.style.setProperty('--acoes', $('.topo-acoes').offsetWidth + 'px'); // deitado, os jeitos de ver ficam ao lado dos botões do alto, quantos forem
+  };
+  const aba0 = aba; aba = a => { aba0(a); if (era) { if (a !== 'arvore') abre(false); ondeVivos(); } };
   const arruma = () => {
     const f = fone(); if (f !== era) {
       era = f; document.body.classList.toggle('fone', f); abre(false);
-      if (f) { cx.append(rec, ...itens.filter(e => e.id !== 'bPistas'), ...itens.filter(e => e.id === 'bPistas'), leg, viv); leg.open = false; }
-      else { seg.after(...itens); ctl.append(bOpc, cx); casaRec ? casaRec.before(rec) : $('.topo-acoes').append(rec); casaLeg.before(leg); casaViv ? casaViv.before(viv) : $('.topo-acoes').append(viv); leg.open = innerWidth >= 1300; }
-      ajustaTitulo();
+      if (f) { cx.append(rec, ...itens.filter(e => e.id !== 'bPistas'), ...itens.filter(e => e.id === 'bPistas'), leg); leg.open = false; }
+      else { seg.after(...itens); ctl.append(bOpc, cx); casaRec ? casaRec.before(rec) : $('.topo-acoes').append(rec); casaLeg.before(leg); leg.open = innerWidth >= 1300; }
     }
-    ctl.style.setProperty('--acoes', $('.topo-acoes').offsetWidth + 'px'); // deitado, os jeitos de ver ficam ao lado dos botões do alto, quantos forem
+    ondeVivos();
     const curto = innerWidth < 760; tempo.textContent = curto ? 'Anos' : tempoTxt; curto ? tempo.setAttribute('aria-label', tempoTxt) : tempo.removeAttribute('aria-label');
   };
   bOpc.addEventListener('click', () => abre(cx.hidden));
@@ -50,13 +56,15 @@
   /* Leque: com pouca tela, menos gerações, para os nomes caberem. Com o celular deitado o desenho não cabe inteiro:
      fica no tamanho de ler, com a posição 1 embaixo, e se arrasta para ver os mais antigos. */
   if (deitadoF() || (celular() && (innerWidth < 380 || innerHeight < 600))) estado.geracoes = 4;
-  const VL = leque.vista, tam = VL.tamanho, poeL = VL.poe, cabeL = leque.cabe, ALTO = 430;
-  VL.tamanho = function () { const t = tam.call(this); return deitadoF() ? { w: t.w, h: Math.max(t.h, ALTO) } : t; };
+  const VL = leque.vista, tam = VL.tamanho, poeL = VL.poe, cabeL = leque.cabe, medidasL = leque.medidas, ALTO = 430;
+  // a altura maior serve só para medir os anéis e encaixar o desenho. Arrastar e levar a tela até alguém usam a altura de verdade
+  const maisAlto = () => { VL.tamanho = function () { const t = tam.call(this); return { w: t.w, h: Math.max(t.h, ALTO) }; }; };
+  leque.medidas = function (G) { if (deitadoF()) maisAlto(); try { medidasL.call(this, G); } finally { delete VL.tamanho; } };
   VL.poe = function () { poeL.call(this); document.body.classList.toggle('leque-mexido', this.tocado); };
   leque.cabe = function (ms) {
     if (!deitadoF()) return cabeL.call(this, ms);
-    const falta = Math.max(0, ALTO - tam.call(VL).h); VL.vai = function (x, y, k, m) { return Vista.prototype.vai.call(this, x, y - falta, k, m); };
-    try { cabeL.call(this, ms); } finally { delete VL.vai; }
+    const falta = Math.max(0, ALTO - tam.call(VL).h); VL.vai = function (x, y, k, m) { delete VL.tamanho; return Vista.prototype.vai.call(this, x, y - falta, k, m); };
+    maisAlto(); try { cabeL.call(this, ms); } finally { delete VL.vai; delete VL.tamanho; }
   };
 
   /* Mapa: a vista do mundo abre um pouco mais de longe, para o nome do lugar da ponta não sair da tela */

@@ -342,7 +342,7 @@ As cores ficam em variáveis no começo de `estilo.css`, e as do escuro em `css/
 
 ## Celular e tablet
 
-Até 1000 pontos de largura, a página fica com duas linhas no alto: o nome e a busca, e os quatro jeitos de ver. O resto (gerações, irmãos, pistas, ramos, legenda, escolha do lado, esconder vivos) vai para o botão **Opções**. São os mesmos botões do computador, só mudam de lugar, e voltam quando a janela cresce. Com o celular deitado, tudo cabe numa linha só.
+Até 1000 pontos de largura, a página fica com duas linhas no alto: o nome e a busca, e os quatro jeitos de ver. O resto (gerações, irmãos, pistas, ramos, legenda, escolha do lado, esconder vivos) vai para o botão **Opções**. São os mesmos botões do computador, só mudam de lugar, e voltam quando a janela cresce. Nas outras abas não há **Opções**, e **Esconder vivos** fica no alto. Com o celular deitado, tudo cabe numa linha só.
 
 O código está em `js/8-celular.js` e `css/zz-zcelular.css`. Criou um ajuste novo dentro de `#controles`? Ele entra em **Opções** sozinho.
 

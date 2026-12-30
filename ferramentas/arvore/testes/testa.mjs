@@ -292,6 +292,22 @@ async function testa(b, arq, [tela, width, height]) {
       return r;
     }, MODOS);
     ok(!img.length, `salvar imagem no celular: ${img.join(', ')}`);
+    // fora da árvore não há "Opções": "Esconder vivos" fica no alto, funciona ali e volta para "Opções" depois
+    if (!n.sem) {
+      const antes = await p.evaluate(() => estado.esconder), fora = [];
+      for (const a of n.abas) if (a !== 'arvore') { await p.click(`#abas [data-aba=${a}]`); await esp(60); if (await p.evaluate(() => { const r = $('#bVivos').getBoundingClientRect(), t = $('#bInicio').getBoundingClientRect(); return !document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#bVivos') || t.right > $('.topo-acoes').getBoundingClientRect().left + 1; })) fora.push(a); }
+      if (!fora.length) { await p.click('#bVivos'); if (await p.evaluate(v => estado.esconder === v, antes)) fora.push('o toque'); await p.click('#bVivos'); }
+      await p.click('#abas [data-aba=arvore]'); await esp(60); if (!await p.evaluate(() => $('#opcoes').contains($('#bVivos')))) fora.push('a volta');
+      ok(!fora.length, `"Esconder vivos" fora de alcance no celular: ${fora}`);
+    }
+    // deitado, o leque é maior que a tela: quem é escolhido fica à vista, acima do cartão, e o desenho não some ao arrastar
+    await p.setViewportSize({ width: 667, height: 375 }); await esp(300);
+    const deitado = await p.evaluate(async () => {
+      modo('leque'); await new Promise(f => setTimeout(f, 300)); const r = [], q0 = $('#quadro').getBoundingClientRect(), V = leque.vista;
+      for (const q of [...leque.geo.keys()].filter(q => PES.has(q) && !FORA.has(q))) { leque.fechaCartao(); leque.cabe(0); leque.escolhe(q); await new Promise(f => setTimeout(f, 20)); const o = leque.onde(q), y = q0.top + V.y + o.y * V.k; if (y < q0.top || y > leque.cartao.getBoundingClientRect().top) r.push(q); }
+      leque.solta(); V.y = 1e5; V.poe(); if (V.y + V.caixa.y0 * V.k > q0.height - 40) r.push('some ao arrastar'); leque.cabe(0); return r;
+    });
+    ok(!deitado.length, `leque com o celular deitado: ${deitado}`); await foto('deitado');
     // no tablet em pé, a ficha do lado não pode tapar "Opções"
     await p.setViewportSize({ width: 820, height: 1180 }); await esp(300);
     ok(await p.evaluate(async () => { modo('arvore'); abrePessoa([...PES.keys()][1]); await new Promise(f => setTimeout(f, 500)); const z = $('#bOpcoes').getBoundingClientRect(); return !painel.hidden && !!document.elementFromPoint(z.x + z.width / 2, z.y + z.height / 2)?.closest('#bOpcoes'); }), 'tablet: a ficha tapa o botão Opções');
