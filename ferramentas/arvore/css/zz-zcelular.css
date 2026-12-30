@@ -74,7 +74,7 @@ body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a fic
 @media (max-height:500px) and (min-width:560px){
   .fone{--topo:50px;--faixa:calc(46px + env(safe-area-inset-bottom))}
   .fone .topo{height:50px;padding-left:max(12px,env(safe-area-inset-left))}
-  .fone .topo h1{font-size:19px!important;width:auto!important}
+  .fone .topo h1{font-size:19px}
   body.fone .controles,body.fone[data-modo] .controles{top:3px;left:auto;right:calc(var(--acoes,44px) + 14px)}
   .fone .controles .seg button{padding:0 12px}
   body.fone .quadro,body.fone[data-modo] .quadro{top:50px}
@@ -82,7 +82,7 @@ body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a fic
   .fone #opcoes:not([hidden]){left:auto;width:360px;max-height:calc(100vh - var(--topo) - var(--faixa) - 14px);max-height:calc(100dvh - var(--topo) - var(--faixa) - 14px)}
   .fone .pagina{padding-top:54px}
   body.fone[data-modo] .zoom{position:static;flex-direction:row;background:none;border:0}.fone .zoom button{color:#fff;height:40px}
-  .fone .abas{width:auto;flex:none}.fone .abas button{padding:0 9px;font-size:14px;margin-bottom:5px}
+  .fone .abas{width:auto;flex:1 1 0;max-width:540px}.fone .abas button{flex:1 1 auto;padding:0 3px;font-size:clamp(13px,2.1vw,14px);margin-bottom:5px} /* as abas dividem o que o zoom deixa livre */
   .fone .faixa{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   .fone .mapinha{display:none}
   body[data-modo=mapa] .mFora:not([hidden]){top:calc(var(--topo) + 54px)}

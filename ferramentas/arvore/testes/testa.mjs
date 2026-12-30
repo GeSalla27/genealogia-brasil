@@ -308,6 +308,10 @@ async function testa(b, arq, [tela, width, height]) {
       leque.solta(); V.y = 1e5; V.poe(); if (V.y + V.caixa.y0 * V.k > q0.height - 40) r.push('some ao arrastar'); leque.cabe(0); return r;
     });
     ok(!deitado.length, `leque com o celular deitado: ${deitado}`); await foto('deitado');
+    // deitado e estreito, com um título comprido: o nome não entra embaixo dos botões, e as abas e o zoom cabem na mesma faixa
+    const aperto = await p.evaluate(() => { const b = $('#bInicio'), era = b.innerHTML; b.textContent = 'Família Jequitibá: lado do pai'; return era; }); await p.setViewportSize({ width: 568, height: 320 }); await esp(300);
+    const naFaixa = await p.evaluate(() => ['leque', 'arvore', 'datas', 'mapa'].filter(m => { modo(m); const R = e => e.getBoundingClientRect(), z = $$('.zoom button').filter(x => x.offsetWidth).pop(); return R($('#bInicio')).right > R($('#controles')).left || R($('#bInicio')).bottom > 51 || R($('#abas').lastElementChild).right > R($('#abas')).right + 1 || R(z).right > innerWidth; }).join());
+    ok(!naFaixa, `celular deitado e estreito, sem espaço para o nome, as abas ou o zoom: ${naFaixa}`); await foto('deitado-estreito'); await p.evaluate(t => { $('#bInicio').innerHTML = t; }, aperto);
     // no tablet em pé, a ficha do lado não pode tapar "Opções"
     await p.setViewportSize({ width: 820, height: 1180 }); await esp(300);
     ok(await p.evaluate(async () => { modo('arvore'); abrePessoa([...PES.keys()][1]); await new Promise(f => setTimeout(f, 500)); const z = $('#bOpcoes').getBoundingClientRect(); return !painel.hidden && !!document.elementFromPoint(z.x + z.width / 2, z.y + z.height / 2)?.closest('#bOpcoes'); }), 'tablet: a ficha tapa o botão Opções');

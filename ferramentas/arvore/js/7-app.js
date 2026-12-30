@@ -151,7 +151,8 @@ for (const d of [busca, visor]) d.addEventListener('click', e => { if (e.target 
 
 /* O título é da família: a letra diminui até ele caber ao lado dos botões, e título comprido vai em duas linhas */
 function ajustaTitulo() {
-  const h = $('.topo h1'), b = $('#bInicio'), livre = innerWidth > 1180 ? 200 : innerWidth - $('.topo-acoes').offsetWidth - (celular() ? 34 : 60);
+  const h = $('.topo h1'), b = $('#bInicio'), c = $('#controles').getBoundingClientRect(), aoLado = c.width && c.top < 20 ? c.width + 12 : 0; // com o celular deitado, os jeitos de ver ficam na linha do nome
+  const livre = innerWidth > 1180 ? 200 : innerWidth - $('.topo-acoes').offsetWidth - aoLado - (celular() ? 34 : 60);
   h.style.fontSize = ''; h.classList.remove('duas'); const f = parseFloat(getComputedStyle(h).fontSize), w = b.scrollWidth;
   h.style.width = Math.min(livre, w + 1) + 'px'; if (w <= livre) return;
   const g = f * livre / w; h.classList.toggle('duas', g < 19); h.style.fontSize = Math.max(19, g) + 'px';
