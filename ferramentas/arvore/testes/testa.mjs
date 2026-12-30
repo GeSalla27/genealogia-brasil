@@ -316,6 +316,9 @@ async function testa(b, arq, [tela, width, height]) {
     await p.setViewportSize({ width: 820, height: 1180 }); await esp(300);
     ok(await p.evaluate(async () => { modo('arvore'); abrePessoa([...PES.keys()][1]); await new Promise(f => setTimeout(f, 500)); const z = $('#bOpcoes').getBoundingClientRect(); return !painel.hidden && !!document.elementFromPoint(z.x + z.width / 2, z.y + z.height / 2)?.closest('#bOpcoes'); }), 'tablet: a ficha tapa o botão Opções');
     await foto('tablet-ficha');
+    // com a ficha e "Opções" abertos, imprimir leva a ficha, e não uma folha em branco
+    await p.click('#bOpcoes'); await p.emulateMedia({ media: 'print' }); await esp(60);
+    ok(await p.evaluate(() => !$('#opcoes').hidden && getComputedStyle(painel).visibility === 'visible' && painel.getBoundingClientRect().height > 100), 'celular: a ficha sai em branco na impressão com Opções aberto'); await p.emulateMedia({ media: null });
   }
   ok(!erros.length, `erros no console: ${erros.slice(0, 4).join(' | ')}`); await c.close();
 }

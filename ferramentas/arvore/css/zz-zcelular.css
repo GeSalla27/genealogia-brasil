@@ -44,7 +44,7 @@
 .fone .quadro{top:108px}
 /* zoom e mapinha */
 .fone .zoom button{min-width:44px;height:44px}
-body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a ficha volta quando as opções fecham */
+@media screen{body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden}} /* a ficha volta quando as opções fecham. No papel ela sai mesmo com Opções aberto */
 /* "Salvar imagem" com a legenda aberta: ela mora em Opções, que está fechado. js/6d-imagem.js põe a legenda embaixo do desenho enquanto monta a foto, sem mostrar na tela */
 .fone #opcoes.na-foto{display:block;position:fixed;right:auto;bottom:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
 .fone #opcoes.na-foto #legenda{border:0}.fone #opcoes.na-foto>:not(#legenda),.fone #opcoes.na-foto #legenda summary{display:none}
