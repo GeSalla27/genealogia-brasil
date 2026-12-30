@@ -340,6 +340,12 @@ O botão da lua, no alto da página, troca entre claro e escuro. Na primeira vez
 
 As cores ficam em variáveis no começo de `estilo.css`, e as do escuro em `css/tema.css`. Vai mexer no desenho? Use as variáveis (`--papel`, `--texto`, `--borda`, `--toque`), não cor fixa. `--branco` é texto em cima da capa; `--sobre` é texto em cima de botão ou casa pintada, e no escuro vira tinta escura.
 
+## Celular e tablet
+
+Até 1000 pontos de largura, a página fica com duas linhas no alto: o nome e a busca, e os quatro jeitos de ver. O resto (gerações, irmãos, pistas, ramos, legenda, escolha do lado, esconder vivos) vai para o botão **Opções**. São os mesmos botões do computador, só mudam de lugar, e voltam quando a janela cresce. Com o celular deitado, tudo cabe numa linha só.
+
+O código está em `js/8-celular.js` e `css/zz-zcelular.css`. Criou um ajuste novo dentro de `#controles`? Ele entra em **Opções** sozinho.
+
 ## Salvar como imagem
 
 O botão **Salvar imagem**, na barra de baixo, guarda um PNG grande do que está na tela: o mesmo jeito de ver, o mesmo zoom, os mesmos ramos abertos. A legenda vai junto se estiver aberta. Os botões não vão. Para a árvore inteira, clique antes em **Tudo**.

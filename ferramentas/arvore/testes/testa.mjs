@@ -49,6 +49,7 @@ async function testa(b, arq, [tela, width, height]) {
   const ok = (cond, oque) => { feitas++; if (!cond) falhas.push(`${onde}: ${oque}`); };
   const esp = ms => p.waitForTimeout(ms), foto = async n => { if (telas) await p.screenshot({ path: path.join(telas, `${path.basename(arq, '.html')}-${tela}-${n}.png`) }); };
   const cabe = async q => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${q}: a página passa da largura da tela`);
+  const opcoes = async () => { if (cel && await p.evaluate(() => $('#opcoes').hidden)) { await p.click('#bOpcoes'); await esp(80); } }; // no celular, os ajustes ficam em "Opções"
   const paginaAberta = a => p.evaluate(a => { const s = $('#aba-' + a); return !s.hidden && s.innerText.trim().length > 40; }, a);
   await p.goto(pathToFileURL(arq).href); await esp(900);
 
@@ -196,7 +197,7 @@ async function testa(b, arq, [tela, width, height]) {
 
   // esconder os vivos: nenhum nome pode sobrar em nenhum canto da tela
   const vivos = vivosDe[arq] || await p.evaluate(() => { const r = [], v = x => { if (x.vivo) r.push(x.nome); for (const k of ['irmaos', 'pares', 'filhos', 'irmaos_e_filhos', 'outro_lado']) (x[k] || []).forEach(v); }; D.pessoas.forEach(v); return r; });
-  if (n.sem) ok(await p.evaluate(() => !$('#bVivos').offsetWidth), 'o botão de esconder vivos devia sumir'); else { await p.click('#bVivos'); await esp(200); }
+  if (n.sem) ok(await p.evaluate(() => !$('#bVivos').offsetWidth), 'o botão de esconder vivos devia sumir'); else { await opcoes(); await p.click('#bVivos'); if (cel) await p.click('#bOpcoes'); await esp(200); }
   const sobras = await p.evaluate(async ([vivos, modos, abas]) => {
     const mortos = D.pessoas.filter(x => !x.vivo).map(x => x.nome.split(' ')[0]), alvos = [...new Set(vivos.flatMap(v => [v, ...(mortos.includes(v.split(' ')[0]) ? [] : [v.split(' ')[0]])]))].filter(v => v !== 'Pessoa' && v !== 'Pessoa viva'), r = new Set();
     const rx = alvos.map(v => [v, new RegExp(`(?<!\\p{L})${v}(?!\\p{L})`, 'u')]);
@@ -267,7 +268,7 @@ async function testa(b, arq, [tela, width, height]) {
   const inteiro = await p.evaluate(() => ({ lados: RECORTES, tit: $('#bInicio').textContent, n: PES.size }));
   ok(inteiro.lados.length === await p.evaluate(() => $$('#sRecorte option').length - 1), 'a caixa de escolha não tem todas as opções');
   for (const r of inteiro.lados) {
-    await p.selectOption('#sRecorte', r); await esp(900);
+    await opcoes(); await p.selectOption('#sRecorte', r); await esp(900);
     const v = await p.evaluate(() => ({ r: RECORTE, sel: $('#sRecorte').value, tit: $('#bInicio').textContent, n: PES.size, desce: (PES.get(1)?.filhos || []).length + (PES.get(1)?.irmaos || []).length, outro: [...PES.keys()].some(q => !INTEIRA.pessoas.some(x => x.nome === PES.get(q).nome)) }));
     ok(v.r === r && v.sel === r, `escolha ${r}: não ficou guardada`);
     ok(v.n > 1 && v.desce > 0 && (r[0] === 'i' ? v.outro : v.n < inteiro.n && !v.outro), `escolha ${r}: o recorte não trouxe as pessoas certas`);
@@ -278,7 +279,7 @@ async function testa(b, arq, [tela, width, height]) {
     if (vivos.length) { await p.evaluate(() => $('#bVivos').click()); await esp(300); const t = await p.evaluate(() => $('.topo').innerText + ' ' + $$('#sRecorte option').map(o => o.textContent).join(' ') + ' ' + $('#svgArvore').textContent); ok(!vivos.some(n => t.includes(n)), `escolha ${r}: nome de gente viva à mostra com os vivos escondidos`); await p.evaluate(() => $('#bVivos').click()); await esp(200); }
     await foto('escolha-' + r);
   }
-  if (inteiro.lados.length) { await p.selectOption('#sRecorte', ''); await esp(900); ok(await p.evaluate(n => !RECORTE && PES.size === n, inteiro.n), 'não voltou para a família inteira'); }
+  if (inteiro.lados.length) { await opcoes(); await p.selectOption('#sRecorte', ''); await esp(900); ok(await p.evaluate(n => !RECORTE && PES.size === n, inteiro.n), 'não voltou para a família inteira'); }
   ok(!erros.length, `erros no console: ${erros.slice(0, 4).join(' | ')}`); await c.close();
 }
 

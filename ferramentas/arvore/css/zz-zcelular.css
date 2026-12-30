@@ -1,0 +1,98 @@
+
+/* Celular e tablet: a árvore fica com a tela. Uma linha com o nome e a busca, outra com os quatro jeitos de ver,
+   e o resto dos ajustes guardado em "Opções" (js/8-celular.js). Entra depois de todos os outros. */
+#bOpcoes,#opcoes{display:none}
+.fone #bOpcoes{display:inline-flex;height:44px;padding:0 13px;font-size:15px;flex:none;order:0}
+.fone #bOpcoes[aria-expanded=true]{background:var(--azul);color:var(--sobre)}
+.fone #opcoes:not([hidden]){display:block;position:absolute;z-index:24;top:calc(100% + 8px);left:0;right:0;max-width:440px;max-height:calc(100vh - var(--topo) - var(--faixa) - 68px);max-height:calc(100dvh - var(--topo) - var(--faixa) - 68px);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--papel);border:1px solid var(--azul);border-radius:4px;padding:4px 14px 12px;font-size:16px;box-shadow:0 16px 34px -14px var(--sombra)}
+/* cada ajuste é uma linha inteira: o nome à esquerda, o botão à direita */
+.fone #opcoes>*{margin:0;border-bottom:1px solid var(--pauta)}
+.fone #opcoes .chave{display:flex;flex-direction:row-reverse;justify-content:space-between;width:100%;min-height:52px;height:auto;padding:0 2px;background:none;border-radius:0;font-size:16px}
+.fone #opcoes .chave .lg{display:inline!important}.fone #opcoes .chave .cu{display:none!important}
+.fone #opcoes .chave i{flex:none;width:42px;height:25px;border-radius:13px}.fone #opcoes .chave i::after{width:16px;height:16px;border-radius:8px;top:3px;left:4px}.fone #opcoes .chave[aria-checked=true] i::after{left:20px}
+.fone #opcoes .passos{width:100%;height:auto;border:0;border-bottom:1px solid var(--pauta);border-radius:0;padding:8px 0;gap:8px;background:none}
+.fone #opcoes .passos button{flex:1;height:44px;padding:0 6px;text-align:center;border:1px solid var(--borda);border-radius:4px;font-size:16px}
+.fone #opcoes #gMenos,.fone #opcoes #gMais{flex:none;width:44px;font-size:22px;line-height:1}
+.fone #opcoes .passos output{flex:1 0 auto;min-width:88px;padding:0;font-size:16px;text-align:center}
+.fone #opcoes .ctlV:not([hidden]){display:block}
+.fone #opcoes .ctlV>*{margin:0}
+.fone #opcoes .ctlV .chave{border-top:1px solid var(--pauta)}
+.fone #opcoes .mRamos{display:none}.fone #opcoes .mSel{display:block}
+.fone #opcoes :is(.dt-ramo,.mSel){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:8px 0}.fone #opcoes .mSel{grid-template-columns:minmax(0,1fr)}
+.fone #opcoes :is(.dt-ramo,.mSel) span{display:block}
+.fone #opcoes select{width:100%;max-width:none;height:44px;font-size:16px}
+.fone #opcoes #sRecorte{margin:12px 0 8px;border:1px solid var(--azul);padding:0 10px}.fone #opcoes #bVivos span{display:inline;position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+.fone #opcoes #bVivos{width:100%;height:44px;margin:12px 0 0;justify-content:center;font-size:16px;border:1px solid var(--azul)}
+/* a legenda, dentro das opções */
+.fone #opcoes #legenda{position:static;max-width:none;width:auto;background:none;border:0;border-bottom:1px solid var(--pauta);padding:0;font-size:15px;line-height:1.35}
+.fone #opcoes #legenda summary{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;line-height:1.3;padding:0 2px;font-size:16px}
+.fone #opcoes #legenda summary::before{content:"";width:7px;height:7px;border:solid var(--azul);border-width:0 1.6px 1.6px 0;rotate:-45deg;margin:0 4px 0 2px}.fone #opcoes #legenda[open] summary::before{rotate:45deg}
+.fone #opcoes #legenda summary::-webkit-details-marker{display:none}
+.fone #opcoes #legenda #legendaCorpo{display:block;position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:0;background:none;padding:0 2px 12px}
+.fone #opcoes #legenda :is(.mLeg,.mFonte){max-width:none}.fone #opcoes #legenda .mFonte{font-size:13px}
+
+/* Linha de cima e linha dos jeitos de ver */
+.fone{--topo:56px}
+.fone .topo{height:56px;padding:0 6px 0 12px}
+.fone .topo-acoes .bt{height:44px;min-width:44px;padding:0;justify-content:center}
+.fone #bBuscar{width:44px;height:44px;padding:0;justify-content:center;border-color:transparent}.fone #bBuscar svg{width:21px;height:21px}
+.fone #bBuscar kbd{display:none}.fone #bBuscar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fone .topo h1 button{min-height:44px}.fone .topo h1:not(.duas) button{line-height:44px}
+.fone .controles{top:56px;left:12px;right:12px;flex-wrap:nowrap;gap:8px}
+.fone .controles .seg{flex:1;order:0;min-width:0}.fone .controles .seg button{flex:1 1 auto;height:42px;padding:0 4px;text-align:center;font-size:15px}
+.fone .quadro{top:108px}
+/* zoom e mapinha */
+.fone .zoom button{min-width:44px;height:44px}
+body.fone[data-modo=datas] .zoom{display:none} /* nas Datas os dois dedos já dão zoom, e a caixa tapava os nomes */
+body.fone.opcoes-abertas :is(.zoom,.mapinha,#painel){visibility:hidden} /* a ficha volta quando as opções fecham */
+.fone .mCam{flex-direction:column;align-items:flex-end;gap:4px}
+/* abas de baixo: seis na mesma linha, sem quebrar */
+.fone .abas button{white-space:nowrap}
+@media (max-width:759px){
+  :root{--faixa:calc(52px + env(safe-area-inset-bottom))}
+  .fone .abas [data-aba=tempo]{width:auto;white-space:nowrap}
+  .fone .abas button{padding:0 clamp(2px,1.1vw,10px);font-size:clamp(12.6px,3.55vw,15px);flex:1 1 auto}
+  /* quem está sem lugar: em cima, à esquerda, sobre o mar, longe dos nomes */
+  body[data-modo=mapa] .mFora:not([hidden]){left:10px;top:calc(var(--topo) + 106px);bottom:auto;height:44px}
+  body[data-modo=mapa] .zoom{bottom:calc(100% + 62px)}body[data-modo=mapa] .zoom button{min-width:44px;height:44px}
+  /* no leque o zoom fica em pé, à esquerda, no canto que o desenho deixa vazio */
+  body[data-modo=leque] .zoom{flex-direction:column-reverse;right:auto;left:10px;bottom:calc(100% + 46px)}
+  body[data-modo=leque]:not(.leque-mexido) #zTudo{display:none}
+  .mPlay{width:44px;height:44px}.dt-anoG button{width:40px}
+  .mVai button{min-height:44px;min-width:44px}
+  .busca-topo{min-height:56px}#buscaFecha{min-height:44px;padding:0 10px}
+  .fecha,.vbt button,.zoomF button,.dt-mais{height:44px}.zoomF button{min-width:44px}
+  .chips button{height:44px;border-radius:22px}.filtros select{height:44px}
+}
+
+/* Celular deitado: tudo numa linha só, porque falta altura. A largura mínima separa do celular em pé com o teclado aberto. */
+@media (max-height:500px) and (min-width:560px){
+  .fone{--topo:50px;--faixa:calc(46px + env(safe-area-inset-bottom))}
+  .fone .topo{height:50px;padding-left:max(12px,env(safe-area-inset-left))}
+  .fone .topo h1{font-size:19px!important;width:auto!important}
+  body.fone .controles,body.fone[data-modo] .controles{top:3px;left:auto;right:calc(var(--acoes,44px) + 14px)}
+  .fone .controles .seg button{padding:0 12px}
+  body.fone .quadro,body.fone[data-modo] .quadro{top:50px}
+  body.fone[data-modo=leque] .zoom #zTudo{display:grid}
+  .fone #opcoes:not([hidden]){left:auto;width:360px;max-height:calc(100vh - var(--topo) - var(--faixa) - 14px);max-height:calc(100dvh - var(--topo) - var(--faixa) - 14px)}
+  .fone .pagina{padding-top:54px}
+  body.fone[data-modo] .zoom{position:static;flex-direction:row;background:none;border:0}.fone .zoom button{color:#fff;height:40px}
+  .fone .abas{width:auto;flex:none}.fone .abas button{padding:0 9px;font-size:14px;margin-bottom:5px}
+  .fone .faixa{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .fone .mapinha{display:none}
+  body[data-modo=mapa] .mFora:not([hidden]){top:calc(var(--topo) + 54px)}
+  .dt-lei:not(.aberta) .dt-1{display:none}
+}
+@media (max-height:500px) and (min-width:560px) and (max-width:759px){
+  .dt-ct{grid-column:2}.dt-mais{grid-column:3;grid-row:1}
+  .dt-lei{padding:4px 12px}
+}
+@media (max-height:500px) and (min-width:760px){
+  .fone #painel{top:50px}
+}
+
+/* Tablet em pé: os ajustes não podem se espremer nem sair da tela */
+@media (min-width:760px) and (max-width:1000px){
+  .controles{white-space:nowrap}
+}
